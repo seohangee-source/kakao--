@@ -87,6 +87,7 @@
       a.href = canvas.toDataURL("image/png");
       a.download = "지도_" + (sigungu || "위치") + ".png";
       a.click();
+      if (window.opener){ window.opener.postMessage({ type: "kmap-image", dataUrl: canvas.toDataURL("image/png") }, "*"); }
     }).catch(function(){
       alert("지도 저장에 실패했습니다. 태블릿 화면 캡처를 이용해 주세요.");
     });
@@ -100,4 +101,3 @@
 </script>
 </body>
 </html>
-
