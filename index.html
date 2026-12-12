@@ -25,10 +25,9 @@
   </div>
   <div id="map"></div>
   <div class="info" id="info">주소를 입력하고 검색하세요.</div>
-  <div class="copy"><button id="copyBtn" style="display:none">시군구 복사</button> <button id="saveBtn" style="display:none">지도 이미지 저장</button></div>
+  <div class="copy"><button id="copyBtn" style="display:none">시군구 복사</button></div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 <script src="//dapi.kakao.com/v2/maps/sdk.js?appkey=d7517297e55d65f86d46be5edf7a9639&libraries=services&autoload=false"></script>
 <script>
   var KEY_NOTE = "YOUR_JAVASCRIPT_KEY 를 발급받은 JavaScript 키로 바꾸세요.";
@@ -76,22 +75,8 @@
         "시·군·구: " + (sigungu || "-") + "\n" +
         "좌표: " + r.y + ", " + r.x + (radiusM > 0 ? "\n조도 판정 반경: " + Math.round(radiusM) + " m" : "");
       $("copyBtn").style.display = "inline-block";
-      $("saveBtn").style.display = "inline-block";
     });
   }
-
-  $("saveBtn").addEventListener("click", function(){
-    if (typeof html2canvas === "undefined"){ alert("캡처 도구를 불러오지 못했습니다. 인터넷 연결을 확인하세요."); return; }
-    html2canvas($("map"), { useCORS: true, backgroundColor: "#ffffff" }).then(function(canvas){
-      var a = document.createElement("a");
-      a.href = canvas.toDataURL("image/png");
-      a.download = "지도_" + (sigungu || "위치") + ".png";
-      a.click();
-      if (window.opener){ window.opener.postMessage({ type: "kmap-image", dataUrl: canvas.toDataURL("image/png") }, "*"); }
-    }).catch(function(){
-      alert("지도 저장에 실패했습니다. 태블릿 화면 캡처를 이용해 주세요.");
-    });
-  });
 
   $("copyBtn") && $("copyBtn").addEventListener("click", function(){
     if (!sigungu) return;
