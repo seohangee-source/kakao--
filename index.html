@@ -25,13 +25,13 @@
   </div>
   <div id="map"></div>
   <div class="info" id="info">주소를 입력하고 검색하세요.</div>
-  <div class="copy"><button id="copyBtn" style="display:none">시군구 복사</button></div>
+  <div class="copy"><button id="copyBtn" style="display:none">시군구 복사</button> <button id="coordBtn" style="display:none">좌표 복사</button></div>
 </div>
 
 <script src="//dapi.kakao.com/v2/maps/sdk.js?appkey=d7517297e55d65f86d46be5edf7a9639&libraries=services&autoload=false"></script>
 <script>
   var KEY_NOTE = "YOUR_JAVASCRIPT_KEY 를 발급받은 JavaScript 키로 바꾸세요.";
-  var map = null, marker = null, circle = null, geocoder = null, sigungu = "", radiusM = 0;
+  var map = null, marker = null, circle = null, geocoder = null, sigungu = "", radiusM = 0, coordText = "";
 
   function $(id){ return document.getElementById(id); }
 
@@ -51,6 +51,7 @@
       if (status !== kakao.maps.services.Status.OK || !result.length){
         $("info").textContent = "주소를 찾지 못했습니다. 시·군·구부터 다시 입력해 보세요.";
         $("copyBtn").style.display = "none";
+        $("coordBtn").style.display = "none";
         return;
       }
       var r = result[0];
@@ -74,7 +75,9 @@
         "도로명 주소: " + road + "\n" +
         "시·군·구: " + (sigungu || "-") + "\n" +
         "좌표: " + r.y + ", " + r.x + (radiusM > 0 ? "\n조도 판정 반경: " + Math.round(radiusM) + " m" : "");
+      coordText = r.y + ", " + r.x;
       $("copyBtn").style.display = "inline-block";
+      $("coordBtn").style.display = "inline-block";
     });
   }
 
@@ -82,6 +85,12 @@
     if (!sigungu) return;
     if (navigator.clipboard) navigator.clipboard.writeText(sigungu);
     $("copyBtn").textContent = "복사됨";
+  });
+
+  $("coordBtn") && $("coordBtn").addEventListener("click", function(){
+    if (!coordText) return;
+    if (navigator.clipboard) navigator.clipboard.writeText(coordText);
+    $("coordBtn").textContent = "복사됨";
   });
 </script>
 </body>
