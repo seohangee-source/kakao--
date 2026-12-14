@@ -41,8 +41,27 @@
     $("go").addEventListener("click", search);
     $("addr").addEventListener("keydown", function(e){ if (e.key === "Enter") search(); });
     var qp = new URLSearchParams(location.search);
-    if (qp.get("addr")){ $("addr").value = qp.get("addr"); radiusM = parseFloat(qp.get("r")) || 0; search(); }
+    radiusM = parseFloat(qp.get("r")) || 0;
+    if (qp.get("lat") && qp.get("lng")){ showPoint(parseFloat(qp.get("lat")), parseFloat(qp.get("lng"))); return; }
+    if (qp.get("addr")){ $("addr").value = qp.get("addr"); search(); }
   });
+
+  function showPoint(lat, lng){
+    var pos = new kakao.maps.LatLng(lat, lng);
+    if (!marker){ marker = new kakao.maps.Marker({ position: pos }); marker.setMap(map); }
+    else { marker.setPosition(pos); }
+    map.setCenter(pos);
+    if (circle) circle.setMap(null);
+    if (radiusM > 0){
+      circle = new kakao.maps.Circle({ center: pos, radius: radiusM, strokeWeight: 2, strokeColor: "#1e4fa3", strokeOpacity: 0.9, fillColor: "#1e4fa3", fillOpacity: 0.12 });
+      circle.setMap(map);
+      map.setLevel(radiusM > 2000 ? 8 : 6);
+    } else { map.setLevel(4); }
+    coordText = lat + ", " + lng;
+    $("info").textContent = "좌표: " + lat + ", " + lng + (radiusM > 0 ? "\n조도 판정 반경: " + Math.round(radiusM) + " m" : "");
+    $("coordBtn").style.display = "inline-block";
+    if (navigator.clipboard) navigator.clipboard.writeText(coordText).catch(function(){});
+  }
 
   function search(){
     var q = $("addr").value.trim();
