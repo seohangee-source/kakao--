@@ -76,6 +76,7 @@
         "시·군·구: " + (sigungu || "-") + "\n" +
         "좌표: " + r.y + ", " + r.x + (radiusM > 0 ? "\n조도 판정 반경: " + Math.round(radiusM) + " m" : "");
       coordText = r.y + ", " + r.x;
+      if (navigator.clipboard) navigator.clipboard.writeText(coordText).catch(function(){});
       $("copyBtn").style.display = "inline-block";
       $("coordBtn").style.display = "inline-block";
     });
