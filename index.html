@@ -26,8 +26,10 @@
   <div id="map"></div>
   <div class="info" id="info">주소를 입력하고 검색하세요.</div>
   <div class="copy"><button id="copyBtn" style="display:none">시군구 복사</button></div>
+  <div class="copy"><button id="sendBtn">이 지도를 아티팩트로 보내기</button> <span id="sendMsg" style="font-size:13px;color:#667085"></span></div>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 <script src="//dapi.kakao.com/v2/maps/sdk.js?appkey=d7517297e55d65f86d46be5edf7a9639&libraries=services&autoload=false"></script>
 <script>
   var KEY_NOTE = "YOUR_JAVASCRIPT_KEY 를 발급받은 JavaScript 키로 바꾸세요.";
@@ -83,6 +85,27 @@
     if (navigator.clipboard) navigator.clipboard.writeText(sigungu);
     $("copyBtn").textContent = "복사됨";
   });
+
+  // 지도 그림을 만들어 아티팩트 창(window.opener)으로 보냅니다.
+  $("sendBtn").addEventListener("click", function(){
+    var msg = $("sendMsg");
+    if (typeof html2canvas === "undefined"){ msg.textContent = "그림 도구를 불러오지 못했습니다."; return; }
+    msg.textContent = "그림 만드는 중...";
+    html2canvas($("map"), { useCORS: true, logging: false }).then(function(canvas){
+      var dataUrl = canvas.toDataURL("image/png");
+      if (window.opener && !window.opener.closed){
+        window.opener.postMessage({ type: "kmap-image", dataUrl: dataUrl }, "*");
+        msg.textContent = "아티팩트로 보냈습니다.";
+      } else {
+        var a = document.createElement("a");
+        a.href = dataUrl; a.download = "위치도.png"; a.click();
+        msg.textContent = "아티팩트 창이 없어서 PNG 파일로 저장했습니다.";
+      }
+    }).catch(function(){
+      msg.textContent = "지도 그림을 만들지 못했습니다. 화면을 캡처해서 업로드해 주세요.";
+    });
+  });
 </script>
 </body>
 </html>
+
